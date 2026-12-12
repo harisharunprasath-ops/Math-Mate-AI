@@ -20,6 +20,7 @@ button.secondary{background:var(--pale);color:#1d4ed8}button:focus,input:focus,s
 #answer:empty:before{content:"Your answer and explanation will appear here.";color:#94a3b8}
 .examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.examples button{font-size:13px;padding:8px 11px}
 h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{text-align:center;color:var(--muted);font-size:13px;padding:0 12px 24px}
+#geometryAnswer,#percentAnswer{min-height:44px;background:#f8fafc;border-radius:12px;padding:12px;margin-top:12px;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -45,6 +46,27 @@ h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{
 <p><b>Triangle area:</b> (base × height) ÷ 2</p>
 <p><b>Circle area:</b> π × radius²</p>
 <p><b>Percent:</b> (part ÷ whole) × 100</p>
+</section>
+<section class="card">
+<h2>📐 Geometry calculator</h2>
+<label for="shape">Choose a shape</label>
+<select id="shape"><option value="rectangle">Rectangle area</option><option value="triangle">Triangle area</option><option value="circle">Circle area</option></select>
+<div id="geometryFields">
+<label for="g1">Length</label><input id="g1" type="number" min="0" step="any" placeholder="Enter length">
+<label for="g2">Width</label><input id="g2" type="number" min="0" step="any" placeholder="Enter width">
+</div>
+<div class="actions"><button id="geometrySolve">Calculate area</button></div>
+<div id="geometryAnswer" aria-live="polite"></div>
+<p class="hint">Enter measurements in the same unit. The answer will be in square units.</p>
+</section>
+<section class="card">
+<h2>％ Percentage calculator</h2>
+<label for="percentPart">What percentage is this part of the whole?</label>
+<input id="percentPart" type="number" step="any" placeholder="Part">
+<label for="percentWhole">Whole</label>
+<input id="percentWhole" type="number" step="any" placeholder="Whole">
+<div class="actions"><button id="percentSolve">Calculate percentage</button></div>
+<div id="percentAnswer" aria-live="polite"></div>
 </section>
 <p class="footer">MathMate is an early version. It solves supported calculations locally; it is not yet connected to an AI service, so it cannot answer every word problem or read photos.</p>
 </main>
@@ -89,5 +111,31 @@ function solve(){
   }
  }catch(e){output.textContent=e.message||'Something went wrong. Please check your question.'}
 }
+
+// Geometry calculator
+const shape=document.querySelector('#shape'), fields=document.querySelector('#geometryFields');
+function renderGeometryFields(){
+ if(shape.value==='circle'){fields.innerHTML='<label for="g1">Radius</label><input id="g1" type="number" min="0" step="any" placeholder="Enter radius">';}
+ else if(shape.value==='triangle'){fields.innerHTML='<label for="g1">Base</label><input id="g1" type="number" min="0" step="any" placeholder="Enter base"><label for="g2">Height</label><input id="g2" type="number" min="0" step="any" placeholder="Enter height">';}
+ else{fields.innerHTML='<label for="g1">Length</label><input id="g1" type="number" min="0" step="any" placeholder="Enter length"><label for="g2">Width</label><input id="g2" type="number" min="0" step="any" placeholder="Enter width">';}
+}
+shape.addEventListener('change',renderGeometryFields);
+document.querySelector('#geometrySolve').addEventListener('click',()=>{
+ const a=Number(document.querySelector('#g1').value),b=Number(document.querySelector('#g2')?.value);
+ const out=document.querySelector('#geometryAnswer');
+ if(document.querySelector('#g1').value===''||a<0||!Number.isFinite(a)){out.textContent='Please enter a valid measurement.';return}
+ if(shape.value!=='circle'&&(document.querySelector('#g2').value===''||b<0||!Number.isFinite(b))){out.textContent='Please enter both measurements.';return}
+ let area,work;
+ if(shape.value==='circle'){area=Math.PI*a*a;work='Area = π × radius² = π × '+a+'²';}
+ else if(shape.value==='triangle'){area=a*b/2;work='Area = (base × height) ÷ 2 = ('+a+' × '+b+') ÷ 2';}
+ else{area=a*b;work='Area = length × width = '+a+' × '+b;}
+ out.textContent=work+'\nAnswer: '+Number(area.toPrecision(10))+' square units';
+});
+document.querySelector('#percentSolve').addEventListener('click',()=>{
+ const p=document.querySelector('#percentPart').value,w=document.querySelector('#percentWhole').value,out=document.querySelector('#percentAnswer');
+ if(p===''||w===''||!Number.isFinite(Number(p))||!Number.isFinite(Number(w))||Number(w)===0){out.textContent='Enter a valid part and a non-zero whole.';return}
+ const result=Number(p)/Number(w)*100;
+ out.textContent='Percentage = (part ÷ whole) × 100 = ('+p+' ÷ '+w+') × 100\nAnswer: '+Number(result.toPrecision(10))+'%';
+});
 </script>
 </body></html>
