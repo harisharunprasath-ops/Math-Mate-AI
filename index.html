@@ -200,6 +200,7 @@ function drawCoordinateGrid(){
  for(let n=-10;n<=10;n+=2){if(n!==0)ctx.fillText(String(n),origin-8,origin-n*step);}
  ctx.fillStyle='#172554';ctx.font='bold 18px system-ui';ctx.textAlign='right';ctx.fillText('x',w-10,origin-18);ctx.textAlign='left';ctx.fillText('y',origin+12,12);
  ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='14px system-ui';ctx.fillText('0',origin+8,origin+18);
+ if(plottedPoints.length>1){ctx.strokeStyle='#2563eb';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();plottedPoints.forEach((pt,i)=>{const px=origin+pt.x*step,py=origin-pt.y*step;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});ctx.stroke();}
  plottedPoints.forEach(pt=>{const x=origin+pt.x*step,y=origin-pt.y*step;ctx.fillStyle='#2563eb';ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1e3a8a';ctx.font='bold 17px system-ui';ctx.fillText(pt.name+' ('+pt.x+', '+pt.y+')',x+11,y-12);});
 }
 document.querySelector('#plotPoint').addEventListener('click',()=>{
