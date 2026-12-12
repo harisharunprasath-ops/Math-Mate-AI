@@ -49,11 +49,31 @@ h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{
 <p class="hint">Supports +, −, ×, ÷, powers (^), brackets, decimals, fractions, sqrt(), and simple linear equations such as 2x + 5 = 17.</p>
 </section>
 <section class="card page" data-page="formulas">
-<h2>Quick maths reminders</h2>
-<p><b>Rectangle area:</b> length × width</p>
-<p><b>Triangle area:</b> (base × height) ÷ 2</p>
-<p><b>Circle area:</b> π × radius²</p>
-<p><b>Percent:</b> (part ÷ whole) × 100</p>
+<h2>📘 Shape formula book</h2>
+<p class="hint">Use the same measurement unit for every side. Area is in square units; volume is in cubic units.</p>
+<h3>2D shapes — area and perimeter</h3>
+<p><b>Square:</b> Area = side² · Perimeter = 4 × side</p>
+<p><b>Rectangle:</b> Area = length × width · Perimeter = 2 × (length + width)</p>
+<p><b>Triangle:</b> Area = (base × height) ÷ 2 · Perimeter = a + b + c</p>
+<p><b>Equilateral triangle:</b> Area = (√3 ÷ 4) × side² · Perimeter = 3 × side</p>
+<p><b>Parallelogram:</b> Area = base × height · Perimeter = 2 × (a + b)</p>
+<p><b>Trapezoid:</b> Area = ((top + bottom) × height) ÷ 2 · Perimeter = sum of all 4 sides</p>
+<p><b>Rhombus:</b> Area = (diagonal 1 × diagonal 2) ÷ 2 · Perimeter = 4 × side</p>
+<p><b>Kite:</b> Area = (diagonal 1 × diagonal 2) ÷ 2 · Perimeter = 2 × (a + b)</p>
+<p><b>Circle:</b> Area = π × radius² · Circumference = 2 × π × radius</p>
+<p><b>Semicircle:</b> Area = (π × radius²) ÷ 2 · Perimeter = π × radius + 2 × radius</p>
+<p><b>Regular polygon:</b> Area = (perimeter × apothem) ÷ 2 · Perimeter = number of sides × side length</p>
+<p><b>Ellipse:</b> Area = π × a × b (a and b are the semi-axes)</p>
+<h3>3D solids — volume and surface area</h3>
+<p><b>Cube:</b> Volume = side³ · Surface area = 6 × side²</p>
+<p><b>Cuboid:</b> Volume = length × width × height · Surface area = 2(lw + lh + wh)</p>
+<p><b>Prism:</b> Volume = base area × length · Surface area = 2 × base area + (base perimeter × length)</p>
+<p><b>Cylinder:</b> Volume = π × radius² × height · Surface area = 2πr² + 2πrh</p>
+<p><b>Pyramid:</b> Volume = (base area × height) ÷ 3</p>
+<p><b>Cone:</b> Volume = (π × radius² × height) ÷ 3 · Surface area = πr² + πr × slant height</p>
+<p><b>Sphere:</b> Volume = (4 × π × radius³) ÷ 3 · Surface area = 4 × π × radius²</p>
+<p><b>Hemisphere:</b> Volume = (2 × π × radius³) ÷ 3 · Curved surface area = 2πr²</p>
+<p class="hint">Symbols: r = radius, h = height, a/b = side lengths, π ≈ 3.14159, √ = square root.</p>
 </section>
 <section class="card page" data-page="geometry">
 <h2>📐 Geometry calculator</h2>
@@ -86,7 +106,17 @@ h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{
 <div class="actions"><button id="angleSolve">Find angle</button></div>
 <div id="angleAnswer" aria-live="polite"></div>
 </section>
-<section class="card page" data-page="coordinates">\n<h2>🧭 Coordinate system</h2>\n<p class="hint">Enter the x-coordinate (left/right) and y-coordinate (up/down), then plot your point.</p>\n<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="coordX">X coordinate</label><input id="coordX" type="number" min="-10" max="10" step="1" value="3"></div><div><label for="coordY">Y coordinate</label><input id="coordY" type="number" min="-10" max="10" step="1" value="2"></div></div>\n<div class="actions"><button id="plotPoint">Plot point</button><button class="secondary" id="clearPoint">Clear</button></div>\n<canvas id="coordinateCanvas" width="600" height="600" style="display:block;width:100%;height:auto;max-width:600px;margin:14px auto;border:1px solid #cbd5e1;border-radius:12px;background:white" aria-label="Coordinate grid showing plotted points"></canvas>\n<div id="coordinateAnswer" aria-live="polite" class="hint">Example: (3, 2) means 3 right and 2 up.</div>\n<p class="hint"><b>Remember:</b> Always read coordinates as (x, y): move horizontally first, then vertically. The grid goes from −10 to 10.</p>\n</section>\n<section class="card page" data-page="percent">
+<section class="card page" data-page="coordinates">
+<h2>🧭 Infinite coordinate plane</h2>
+<p class="hint">Plot any finite x and y values. Drag the grid to move around, use + / − to zoom, or use the reset button.</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="coordX">X coordinate</label><input id="coordX" type="number" step="any" value="3"></div><div><label for="coordY">Y coordinate</label><input id="coordY" type="number" step="any" value="2"></div></div>
+<div class="actions"><button id="plotPoint">Plot point</button><button class="secondary" id="clearPoint">Clear points</button></div>
+<div class="actions"><button class="secondary" id="zoomIn">＋ Zoom in</button><button class="secondary" id="zoomOut">− Zoom out</button><button class="secondary" id="resetGrid">Reset view</button></div>
+<canvas id="coordinateCanvas" width="600" height="600" style="display:block;width:100%;height:auto;max-width:600px;margin:14px auto;border:1px solid #cbd5e1;border-radius:12px;background:white;touch-action:none" aria-label="Pannable and zoomable infinite coordinate grid"></canvas>
+<div id="shapeDetected" aria-live="polite" style="margin-top:12px;padding:14px;background:#eff6ff;border:2px solid #93c5fd;border-radius:12px;font-weight:700;font-size:18px;text-align:center">Plot at least 3 points to detect a shape.</div>
+<div id="coordinateAnswer" aria-live="polite" class="hint">Example: (3, 2) means 3 right and 2 up.</div>
+<p class="hint"><b>Remember:</b> Coordinates are (x, y): horizontal first, vertical second. The grid has no fixed edge; pan and zoom to explore.</p>
+</section>\n<section class="card page" data-page="percent">
 <h2>％ Percentage calculator</h2>
 <label for="percentPart">What percentage is this part of the whole?</label>
 <input id="percentPart" type="number" step="any" placeholder="Part">
@@ -182,37 +212,61 @@ document.querySelector('#angleSolve').addEventListener('click',()=>{
 });
 renderAngleFields();
 
-// Coordinate system plotter
+// Infinite coordinate plane
 const coordCanvas=document.querySelector('#coordinateCanvas');
 const coordCtx=coordCanvas.getContext('2d');
 const plottedPoints=[];
+let coordScale=30, coordOriginX=300, coordOriginY=300, dragState=null;
 function polygonName(n){const names={3:'Triangle',4:'Quadrilateral',5:'Pentagon',6:'Hexagon',7:'Heptagon',8:'Octagon',9:'Nonagon',10:'Decagon'};return names[n]||n+'-sided polygon';}
 function drawCoordinateGrid(){
- const ctx=coordCtx,w=coordCanvas.width,h=coordCanvas.height,step=w/20,origin=w/2;
+ const ctx=coordCtx,w=coordCanvas.width,h=coordCanvas.height;
  ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+ const step=coordScale>=18?coordScale:coordScale>=7?coordScale:coordScale*5;
+ const startX=((coordOriginX%step)+step)%step,startY=((coordOriginY%step)+step)%step;
  ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;
- for(let i=0;i<=20;i++){const p=i*step;ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(w,p);ctx.stroke();}
- ctx.strokeStyle='#334155';ctx.lineWidth=3;
- ctx.beginPath();ctx.moveTo(0,origin);ctx.lineTo(w,origin);ctx.stroke();
- ctx.beginPath();ctx.moveTo(origin,0);ctx.lineTo(origin,h);ctx.stroke();
- ctx.fillStyle='#475569';ctx.font='16px system-ui';ctx.textAlign='center';ctx.textBaseline='top';
- for(let n=-10;n<=10;n+=2){if(n!==0)ctx.fillText(String(n),origin+n*step,origin+7);}
- ctx.textBaseline='middle';ctx.textAlign='right';
- for(let n=-10;n<=10;n+=2){if(n!==0)ctx.fillText(String(n),origin-8,origin-n*step);}
- ctx.fillStyle='#172554';ctx.font='bold 18px system-ui';ctx.textAlign='right';ctx.fillText('x',w-10,origin-18);ctx.textAlign='left';ctx.fillText('y',origin+12,12);
- ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='14px system-ui';ctx.fillText('0',origin+8,origin+18);
- if(plottedPoints.length>1){ctx.strokeStyle='#2563eb';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();plottedPoints.forEach((pt,i)=>{const px=origin+pt.x*step,py=origin-pt.y*step;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});if(plottedPoints.length>=3){const first=plottedPoints[0];ctx.lineTo(origin+first.x*step,origin-first.y*step);}ctx.stroke();}
- plottedPoints.forEach(pt=>{const x=origin+pt.x*step,y=origin-pt.y*step;ctx.fillStyle='#2563eb';ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1e3a8a';ctx.font='bold 17px system-ui';ctx.fillText(pt.name+' ('+pt.x+', '+pt.y+')',x+11,y-12);});
+ for(let x=startX;x<=w;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+ for(let y=startY;y<=h;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+ ctx.strokeStyle='#334155';ctx.lineWidth=2;
+ if(coordOriginY>=0&&coordOriginY<=h){ctx.beginPath();ctx.moveTo(0,coordOriginY);ctx.lineTo(w,coordOriginY);ctx.stroke();}
+ if(coordOriginX>=0&&coordOriginX<=w){ctx.beginPath();ctx.moveTo(coordOriginX,0);ctx.lineTo(coordOriginX,h);ctx.stroke();}
+ const labelEvery=Math.max(1,Math.ceil(42/coordScale));
+ ctx.fillStyle='#475569';ctx.font='13px system-ui';ctx.textAlign='center';ctx.textBaseline='top';
+ const firstX=Math.ceil((-coordOriginX/coordScale)/labelEvery)*labelEvery;
+ for(let n=firstX;n<=(w-coordOriginX)/coordScale;n+=labelEvery){if(n!==0)ctx.fillText(String(Number(n.toPrecision(5))),coordOriginX+n*coordScale,Math.max(2,Math.min(h-18,coordOriginY+5)));}
+ ctx.textAlign='right';ctx.textBaseline='middle';
+ const firstY=Math.ceil(((coordOriginY-h)/coordScale)/labelEvery)*labelEvery;
+ for(let n=firstY;n<=coordOriginY/coordScale;n+=labelEvery){if(n!==0)ctx.fillText(String(Number(n.toPrecision(5))),Math.max(25,Math.min(w-3,coordOriginX-6)),coordOriginY-n*coordScale);}
+ ctx.fillStyle='#172554';ctx.font='bold 16px system-ui';
+ if(coordOriginY>=0&&coordOriginY<=h){ctx.textAlign='right';ctx.fillText('x',w-8,Math.max(18,coordOriginY-8));}
+ if(coordOriginX>=0&&coordOriginX<=w){ctx.textAlign='left';ctx.fillText('y',Math.min(w-16,coordOriginX+8),14);}
+ if(plottedPoints.length>1){
+  ctx.strokeStyle='#2563eb';ctx.lineWidth=3;ctx.lineJoin='round';ctx.beginPath();
+  plottedPoints.forEach((pt,i)=>{const px=coordOriginX+pt.x*coordScale,py=coordOriginY-pt.y*coordScale;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});
+  if(plottedPoints.length>=3){const p=plottedPoints[0];ctx.lineTo(coordOriginX+p.x*coordScale,coordOriginY-p.y*coordScale);}ctx.stroke();
+ }
+ plottedPoints.forEach(pt=>{const x=coordOriginX+pt.x*coordScale,y=coordOriginY-pt.y*coordScale;if(x< -30||x>w+30||y< -30||y>h+30)return;ctx.fillStyle='#2563eb';ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1e3a8a';ctx.font='bold 14px system-ui';ctx.textAlign='left';ctx.fillText(pt.name+' ('+pt.x+', '+pt.y+')',x+9,y-9);});
+}
+function updateShapeLabel(){
+ const box=document.querySelector('#shapeDetected');
+ if(plottedPoints.length>=3)box.textContent='🔷 Shape detected: '+polygonName(plottedPoints.length)+' · '+plottedPoints.length+' sides';
+ else box.textContent='Plot '+(3-plottedPoints.length)+' more point(s) to detect a shape.';
 }
 document.querySelector('#plotPoint').addEventListener('click',()=>{
  const xs=document.querySelector('#coordX').value,ys=document.querySelector('#coordY').value,x=Number(xs),y=Number(ys),out=document.querySelector('#coordinateAnswer');
- if(xs===''||ys===''||!Number.isInteger(x)||!Number.isInteger(y)||x < -10||x>10||y < -10||y>10){out.textContent='Please enter whole numbers from −10 to 10.';return;}
- const name=String.fromCharCode(65+plottedPoints.length%26);plottedPoints.push({x,y,name});drawCoordinateGrid();
- const movement='Point '+name+' = ('+x+', '+y+'). Move '+(x<0?Math.abs(x)+' left':x>0?x+' right':'0 horizontally')+', then '+(y<0?Math.abs(y)+' down':y>0?y+' up':'0 vertically')+'.';
- out.textContent=plottedPoints.length>=3?movement+' Shape completed: '+polygonName(plottedPoints.length)+' ('+plottedPoints.length+' sides). The last point is connected back to the first point.':movement+(plottedPoints.length===2?' Add at least one more point to complete a shape.':' Add two more points to complete a shape.');
+ if(xs===''||ys===''||!Number.isFinite(x)||!Number.isFinite(y)){out.textContent='Please enter valid finite numbers for x and y.';return;}
+ if(plottedPoints.some(p=>p.x===x&&p.y===y)){out.textContent='That point is already plotted. Choose a different coordinate.';return;}
+ const name=String.fromCharCode(65+plottedPoints.length%26);plottedPoints.push({x,y,name});drawCoordinateGrid();updateShapeLabel();
+ out.textContent='Point '+name+' = ('+x+', '+y+'). You can keep adding points; the last point connects back to the first when you have at least 3 points.';
 });
-document.querySelector('#clearPoint').addEventListener('click',()=>{plottedPoints.length=0;drawCoordinateGrid();document.querySelector('#coordinateAnswer').textContent='Grid cleared. Enter a point to plot it.';});
-drawCoordinateGrid();
+document.querySelector('#clearPoint').addEventListener('click',()=>{plottedPoints.length=0;drawCoordinateGrid();updateShapeLabel();document.querySelector('#coordinateAnswer').textContent='Points cleared.';});
+document.querySelector('#zoomIn').addEventListener('click',()=>{coordScale=Math.min(120,coordScale*1.25);drawCoordinateGrid();});
+document.querySelector('#zoomOut').addEventListener('click',()=>{coordScale=Math.max(3,coordScale/1.25);drawCoordinateGrid();});
+document.querySelector('#resetGrid').addEventListener('click',()=>{coordScale=30;coordOriginX=300;coordOriginY=300;drawCoordinateGrid();});
+coordCanvas.addEventListener('pointerdown',e=>{dragState={x:e.offsetX*coordCanvas.width/coordCanvas.clientWidth,y:e.offsetY*coordCanvas.height/coordCanvas.clientHeight,ox:coordOriginX,oy:coordOriginY};coordCanvas.setPointerCapture(e.pointerId);});
+coordCanvas.addEventListener('pointermove',e=>{if(!dragState)return;const x=e.offsetX*coordCanvas.width/coordCanvas.clientWidth,y=e.offsetY*coordCanvas.height/coordCanvas.clientHeight;coordOriginX=dragState.ox+(x-dragState.x);coordOriginY=dragState.oy+(y-dragState.y);drawCoordinateGrid();});
+coordCanvas.addEventListener('pointerup',()=>{dragState=null;});
+coordCanvas.addEventListener('pointercancel',()=>{dragState=null;});
+drawCoordinateGrid();updateShapeLabel();
 
 // Geometry calculator
 const shape=document.querySelector('#shape'), fields=document.querySelector('#geometryFields');
