@@ -186,6 +186,7 @@ renderAngleFields();
 const coordCanvas=document.querySelector('#coordinateCanvas');
 const coordCtx=coordCanvas.getContext('2d');
 const plottedPoints=[];
+function polygonName(n){const names={3:'Triangle',4:'Quadrilateral',5:'Pentagon',6:'Hexagon',7:'Heptagon',8:'Octagon',9:'Nonagon',10:'Decagon'};return names[n]||n+'-sided polygon';}
 function drawCoordinateGrid(){
  const ctx=coordCtx,w=coordCanvas.width,h=coordCanvas.height,step=w/20,origin=w/2;
  ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
@@ -200,14 +201,15 @@ function drawCoordinateGrid(){
  for(let n=-10;n<=10;n+=2){if(n!==0)ctx.fillText(String(n),origin-8,origin-n*step);}
  ctx.fillStyle='#172554';ctx.font='bold 18px system-ui';ctx.textAlign='right';ctx.fillText('x',w-10,origin-18);ctx.textAlign='left';ctx.fillText('y',origin+12,12);
  ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='14px system-ui';ctx.fillText('0',origin+8,origin+18);
- if(plottedPoints.length>1){ctx.strokeStyle='#2563eb';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();plottedPoints.forEach((pt,i)=>{const px=origin+pt.x*step,py=origin-pt.y*step;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});ctx.stroke();}
+ if(plottedPoints.length>1){ctx.strokeStyle='#2563eb';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();plottedPoints.forEach((pt,i)=>{const px=origin+pt.x*step,py=origin-pt.y*step;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});if(plottedPoints.length>=3){const first=plottedPoints[0];ctx.lineTo(origin+first.x*step,origin-first.y*step);}ctx.stroke();}
  plottedPoints.forEach(pt=>{const x=origin+pt.x*step,y=origin-pt.y*step;ctx.fillStyle='#2563eb';ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1e3a8a';ctx.font='bold 17px system-ui';ctx.fillText(pt.name+' ('+pt.x+', '+pt.y+')',x+11,y-12);});
 }
 document.querySelector('#plotPoint').addEventListener('click',()=>{
  const xs=document.querySelector('#coordX').value,ys=document.querySelector('#coordY').value,x=Number(xs),y=Number(ys),out=document.querySelector('#coordinateAnswer');
  if(xs===''||ys===''||!Number.isInteger(x)||!Number.isInteger(y)||x < -10||x>10||y < -10||y>10){out.textContent='Please enter whole numbers from −10 to 10.';return;}
  const name=String.fromCharCode(65+plottedPoints.length%26);plottedPoints.push({x,y,name});drawCoordinateGrid();
- out.textContent='Point '+name+' = ('+x+', '+y+'). Move '+(x<0?Math.abs(x)+' left':x>0?x+' right':'0 horizontally')+', then '+(y<0?Math.abs(y)+' down':y>0?y+' up':'0 vertically')+'.';
+ const movement='Point '+name+' = ('+x+', '+y+'). Move '+(x<0?Math.abs(x)+' left':x>0?x+' right':'0 horizontally')+', then '+(y<0?Math.abs(y)+' down':y>0?y+' up':'0 vertically')+'.';
+ out.textContent=plottedPoints.length>=3?movement+' Shape completed: '+polygonName(plottedPoints.length)+' ('+plottedPoints.length+' sides). The last point is connected back to the first point.':movement+(plottedPoints.length===2?' Add at least one more point to complete a shape.':' Add two more points to complete a shape.');
 });
 document.querySelector('#clearPoint').addEventListener('click',()=>{plottedPoints.length=0;drawCoordinateGrid();document.querySelector('#coordinateAnswer').textContent='Grid cleared. Enter a point to plot it.';});
 drawCoordinateGrid();
