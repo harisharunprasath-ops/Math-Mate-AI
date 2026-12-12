@@ -21,12 +21,19 @@ button.secondary{background:var(--pale);color:#1d4ed8}button:focus,input:focus,s
 .examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.examples button{font-size:13px;padding:8px 11px}
 h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{text-align:center;color:var(--muted);font-size:13px;padding:0 12px 24px}
 #geometryAnswer,#percentAnswer{min-height:44px;background:#f8fafc;border-radius:12px;padding:12px;margin-top:12px;white-space:pre-wrap}
+
+.page{display:none}.page.active{display:block}
+.menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 14px;padding:10px;background:white;border-radius:16px;box-shadow:0 6px 20px #0f172a0d;position:sticky;top:8px;z-index:5}
+.menu button{background:#f1f5f9;color:#334155;padding:10px 5px;font-size:12px;line-height:1.25;border-radius:10px}
+.menu button[aria-current="page"]{background:#2563eb;color:white;box-shadow:0 3px 10px #2563eb33}
+@media(max-width:430px){.menu{gap:5px;padding:7px}.menu button{font-size:11px;padding:9px 2px}}
 </style>
 </head>
 <body>
 <header><h1>🧮 MathMate</h1><p>Your friendly maths helper</p></header>
 <main>
-<section class="card">
+<nav class="menu" aria-label="MathMate menu"><button type="button" data-show="ask" aria-current="page">🧮<br>Ask</button><button type="button" data-show="formulas">📘<br>Formulas</button><button type="button" data-show="geometry">📐<br>Area</button><button type="button" data-show="angles">📏<br>Angles</button><button type="button" data-show="percent">％<br>Percent</button></nav>
+<section class="card page active" data-page="ask">
 <h2>Ask a maths question</h2>
 <label for="question">Type a calculation or a linear equation</label>
 <input id="question" autocomplete="off" placeholder="Example: (12 + 8) × 3   or   2x + 5 = 17">
@@ -40,14 +47,14 @@ h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{
 <div id="answer" aria-live="polite"></div>
 <p class="hint">Supports +, −, ×, ÷, powers (^), brackets, decimals, fractions, sqrt(), and simple linear equations such as 2x + 5 = 17.</p>
 </section>
-<section class="card">
+<section class="card page" data-page="formulas">
 <h2>Quick maths reminders</h2>
 <p><b>Rectangle area:</b> length × width</p>
 <p><b>Triangle area:</b> (base × height) ÷ 2</p>
 <p><b>Circle area:</b> π × radius²</p>
 <p><b>Percent:</b> (part ÷ whole) × 100</p>
 </section>
-<section class="card">
+<section class="card page" data-page="geometry">
 <h2>📐 Geometry calculator</h2>
 <label for="shape">Choose a shape</label>
 <select id="shape"><option value="rectangle">Rectangle area</option><option value="triangle">Triangle area</option><option value="circle">Circle area</option></select>
@@ -59,7 +66,7 @@ h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{
 <div id="geometryAnswer" aria-live="polite"></div>
 <p class="hint">Enter measurements in the same unit. The answer will be in square units.</p>
 </section>
-<section class="card">
+<section class="card page" data-page="angles">
 <h2>📐 Angle Finder</h2>
 <p>Choose a shape or angle rule, enter the known angle(s), and calculate the missing angle.</p>
 <label for="angleType">Choose a shape or rule</label>
@@ -78,7 +85,7 @@ h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{
 <div class="actions"><button id="angleSolve">Find angle</button></div>
 <div id="angleAnswer" aria-live="polite"></div>
 </section>
-<section class="card">
+<section class="card page" data-page="percent">
 <h2>％ Percentage calculator</h2>
 <label for="percentPart">What percentage is this part of the whole?</label>
 <input id="percentPart" type="number" step="any" placeholder="Part">
@@ -199,5 +206,13 @@ document.querySelector('#percentSolve').addEventListener('click',()=>{
  const result=Number(p)/Number(w)*100;
  out.textContent='Percentage = (part ÷ whole) × 100 = ('+p+' ÷ '+w+') × 100\nAnswer: '+Number(result.toPrecision(10))+'%';
 });
+
+const menuButtons=document.querySelectorAll('[data-show]');
+const pages=document.querySelectorAll('.page');
+menuButtons.forEach(button=>button.addEventListener('click',()=>{
+ pages.forEach(page=>page.classList.toggle('active',page.dataset.page===button.dataset.show));
+ menuButtons.forEach(item=>{if(item===button)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');});
+ window.scrollTo({top:0,behavior:'smooth'});
+}));
 </script>
 </body></html>
