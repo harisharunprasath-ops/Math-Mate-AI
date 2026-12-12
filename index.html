@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554">
+<title>MathMate AI — Your Maths Helper</title>
+<style>
+:root{color-scheme:light;--navy:#172554;--blue:#2563eb;--pale:#eff6ff;--ink:#172033;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fc;color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#172554,#1d4ed8);color:white;padding:28px 18px 34px;text-align:center}
+header h1{margin:0;font-size:clamp(28px,7vw,40px)}header p{margin:6px 0 0;color:#dbeafe}
+main{width:min(760px,100% - 28px);margin:-16px auto 36px}
+.card{background:white;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 8px 26px #0f172a0d}
+label{display:block;font-weight:650;margin-bottom:8px}input,select{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;background:white}
+button{border:0;border-radius:12px;background:var(--blue);color:white;font:650 16px system-ui;padding:13px 18px;cursor:pointer}
+button.secondary{background:var(--pale);color:#1d4ed8}button:focus,input:focus,select:focus{outline:3px solid #93c5fd;outline-offset:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.hint{color:var(--muted);font-size:14px}
+#answer{min-height:70px;background:#f8fafc;border-radius:12px;padding:14px;margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+#answer:empty:before{content:"Your answer and explanation will appear here.";color:#94a3b8}
+.examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.examples button{font-size:13px;padding:8px 11px}
+h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{text-align:center;color:var(--muted);font-size:13px;padding:0 12px 24px}
+</style>
+</head>
+<body>
+<header><h1>🧮 MathMate</h1><p>Your friendly maths helper</p></header>
+<main>
+<section class="card">
+<h2>Ask a maths question</h2>
+<label for="question">Type a calculation or a linear equation</label>
+<input id="question" autocomplete="off" placeholder="Example: (12 + 8) × 3   or   2x + 5 = 17">
+<div class="examples">
+<button class="secondary" data-example="(12 + 8) * 3">(12 + 8) × 3</button>
+<button class="secondary" data-example="3/4 + 1/2">Fractions</button>
+<button class="secondary" data-example="2x + 5 = 17">Equation</button>
+<button class="secondary" data-example="sqrt(144) + 6">Square root</button>
+</div>
+<div class="actions"><button id="solve">Solve step by step</button><button class="secondary" id="clear">Clear</button></div>
+<div id="answer" aria-live="polite"></div>
+<p class="hint">Supports +, −, ×, ÷, powers (^), brackets, decimals, fractions, sqrt(), and simple linear equations such as 2x + 5 = 17.</p>
+</section>
+<section class="card">
+<h2>Quick maths reminders</h2>
+<p><b>Rectangle area:</b> length × width</p>
+<p><b>Triangle area:</b> (base × height) ÷ 2</p>
+<p><b>Circle area:</b> π × radius²</p>
+<p><b>Percent:</b> (part ÷ whole) × 100</p>
+</section>
+<p class="footer">MathMate is an early version. It solves supported calculations locally; it is not yet connected to an AI service, so it cannot answer every word problem or read photos.</p>
+</main>
+<script>
+const input=document.querySelector('#question'), output=document.querySelector('#answer');
+document.querySelectorAll('[data-example]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.example;input.focus()}));
+document.querySelector('#clear').addEventListener('click',()=>{input.value='';output.textContent='';input.focus()});
+document.querySelector('#solve').addEventListener('click',solve);
+input.addEventListener('keydown',e=>{if(e.key==='Enter')solve()});
+function tokenize(s){
+ s=s.toLowerCase().replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,String(Math.PI)).replace(/\s+/g,'');
+ const tokens=s.match(/sqrt|\d+(?:\.\d+)?|x|[()+\-*/^=]/g);
+ if(!tokens||tokens.join('')!==s)throw Error('Please use numbers, x, brackets, and + − × ÷ ^.');
+ return tokens;
+}
+function parser(tokens,xValue=0){
+ let i=0;
+ function expr(){let v=term();while(tokens[i]==='+'||tokens[i]==='-'){let op=tokens[i++],r=term();v=op==='+'?v+r:v-r}return v}
+ function term(){let v=power();while(tokens[i]==='*'||tokens[i]==='/'){let op=tokens[i++],r=power();if(op==='/'&&r===0)throw Error('You cannot divide by zero.');v=op==='*'?v*r:v/r}return v}
+ function power(){let v=unary();if(tokens[i]==='^'){i++;v=Math.pow(v,power())}return v}
+ function unary(){if(tokens[i]==='-'){i++;return -unary()}if(tokens[i]==='+'){i++;return unary()}return atom()}
+ function atom(){let t=tokens[i++];if(t==='('){let v=expr();if(tokens[i++]!==')')throw Error('Check your brackets.');return v}
+ if(t==='sqrt'){if(tokens[i++]!=='(')throw Error('Write square root as sqrt(number).');let n=expr();if(tokens[i++]!==')'||n<0)throw Error('Check the square root.');return Math.sqrt(n)}
+ if(t==='x')return xValue;if(t!==undefined&&!Number.isNaN(Number(t)))return Number(t);throw Error('I could not understand that part.')}
+ const result=expr();if(i!==tokens.length)throw Error('Please check the expression.');if(!Number.isFinite(result))throw Error('That calculation does not have a finite answer.');return result;
+}
+function solve(){
+ const raw=input.value.trim();if(!raw){output.textContent='Type a calculation first.';return}
+ try{
+  if(raw.includes('=')){
+   const sides=raw.split('=');if(sides.length!==2)throw Error('Use one equals sign, like 2x + 5 = 17.');
+   const left=tokenize(sides[0]),right=tokenize(sides[1]);
+   const f=x=>parser(left,x)-parser(right,x);
+   const c=f(0),at1=f(1),a=at1-c;
+   if(Math.abs(a)<1e-10){output.textContent=Math.abs(c)<1e-10?'Both sides are equal for every x.':'There is no solution.';return}
+   const x=-c/a;
+   if(Math.abs(f(2*x+1)-((2*x+1)*a+c))>1e-7)throw Error('This version can solve linear equations only.');
+   output.textContent='Step 1: Move everything to one side.\nThe equation becomes a·x + b = 0.\nStep 2: Calculate the coefficient and constant.\nStep 3: x = −b ÷ a.\n\nAnswer: x = '+Number(x.toPrecision(10));
+  }else{
+   const tokens=tokenize(raw),answer=parser(tokens);
+   output.textContent='Expression: '+raw+'\n\nAnswer: '+Number(answer.toPrecision(12))+'\n\nTip: Work inside brackets first, then powers, multiplication/division, and addition/subtraction.';
+  }
+ }catch(e){output.textContent=e.message||'Something went wrong. Please check your question.'}
+}
+</script>
+</body></html>
