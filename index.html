@@ -82,6 +82,7 @@ h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{
 <option value="rectangle">Rectangle</option><option value="square">Square</option><option value="triangle">Triangle</option><option value="equilateral">Equilateral triangle</option><option value="circle">Circle</option><option value="semicircle">Semicircle</option><option value="parallelogram">Parallelogram</option><option value="trapezoid">Trapezoid</option><option value="rhombus">Rhombus</option><option value="kite">Kite</option><option value="ellipse">Ellipse / oval</option><option value="sector">Circle sector</option><option value="ring">Ring / annulus</option><option value="polygon">Regular polygon</option>
 </select>
 <div id="shapePicker" class="shape-picker" aria-label="Choose a shape"></div>
+<div class="actions" style="margin:12px 0"><button type="button" id="areaMode" aria-pressed="true">Area</button><button type="button" class="secondary" id="perimeterMode" aria-pressed="false">Perimeter</button></div>
 <div id="geometryFields">
 <label for="g1">Length</label><input id="g1" type="number" min="0" step="any" placeholder="Enter length">
 <label for="g2">Width</label><input id="g2" type="number" min="0" step="any" placeholder="Enter width">
@@ -285,8 +286,22 @@ const shapePicker=document.querySelector('#shapePicker');
  });
  shapePicker.appendChild(button);
 });
+let geometryMode='area';
+const areaModeButton=document.querySelector('#areaMode'),perimeterModeButton=document.querySelector('#perimeterMode');
+function setGeometryMode(mode){
+ geometryMode=mode;
+ areaModeButton.setAttribute('aria-pressed',String(mode==='area'));
+ perimeterModeButton.setAttribute('aria-pressed',String(mode==='perimeter'));
+ areaModeButton.className=mode==='area'?'':'secondary';
+ perimeterModeButton.className=mode==='perimeter'?'':'secondary';
+ document.querySelector('#geometrySolve').textContent=mode==='area'?'Calculate area':'Calculate perimeter';
+ document.querySelector('#geometryAnswer').textContent='';
+ renderGeometryFields();
+}
+areaModeButton.addEventListener('click',()=>setGeometryMode('area'));
+perimeterModeButton.addEventListener('click',()=>setGeometryMode('perimeter'));
 function renderGeometryFields(){
- const configs={
+ const areaConfigs={
  rectangle:[['Length','length'],['Width','width']],
  square:[['Side length','side']],
  triangle:[['Base','base'],['Height','perpendicular height']],
@@ -302,27 +317,74 @@ function renderGeometryFields(){
  ring:[['Outer radius','outer radius'],['Inner radius','inner radius']],
  polygon:[['Perimeter','perimeter'],['Apothem','apothem']]
  };
+ const perimeterConfigs={
+ rectangle:[['Length','length'],['Width','width']],
+ square:[['Side length','side']],
+ triangle:[['Side a','side a'],['Side b','side b'],['Side c','side c']],
+ equilateral:[['Side length','side']],
+ circle:[['Radius','radius']],
+ semicircle:[['Radius','radius']],
+ parallelogram:[['Base side','base side'],['Slanted side','slanted side']],
+ trapezoid:[['Top side','top side'],['Bottom side','bottom side'],['Left side','left side'],['Right side','right side']],
+ rhombus:[['Side length','side']],
+ kite:[['Short side','short side'],['Long side','long side']],
+ ellipse:[['Semi-major axis a','a'],['Semi-minor axis b','b']],
+ sector:[['Radius','radius'],['Central angle (degrees)','angle']],
+ ring:[['Outer radius','outer radius'],['Inner radius','inner radius']],
+ polygon:[['Number of sides','number of sides'],['Side length','side length']]
+ };
+ const configs=geometryMode==='area'?areaConfigs:perimeterConfigs;
  fields.innerHTML=(configs[shape.value]||[]).map((item,i)=>'<label for="g'+(i+1)+'">'+item[0]+'</label><input id="g'+(i+1)+'" type="number" min="0" step="any" placeholder="Enter '+item[1]+'">').join('');
 }
 shape.addEventListener('change',()=>{renderGeometryFields();document.querySelector('#geometryAnswer').textContent='';});
 document.querySelector('#geometrySolve').addEventListener('click',()=>{
  const out=document.querySelector('#geometryAnswer'),vals=[...fields.querySelectorAll('input')].map(el=>el.value===''?NaN:Number(el.value));
- if(vals.some(v=>!Number.isFinite(v)||v<0)){out.textContent='Please enter all measurements using positive numbers.';return;}
- const [a,b,d]=vals,pi=Math.PI;let area,work;
+ if(vals.some(v=>!Number.isFinite(v)||v<=0)){out.textContent='Please enter all measurements using positive numbers.';return;}
+ const [a,b,d,e]=vals,pi=Math.PI;
+ if(geometryMode==='perimeter'){
+  let perimeter,work;
+  switch(shape.value){
+   case 'rectangle':perimeter=2*(a+b);work='Perimeter = 2 × (length + width) = 2 × ('+a+' + '+b+')';break;
+   case 'square':perimeter=4*a;work='Perimeter = 4 × side = 4 × '+a;break;
+   case 'triangle':
+    if(a+b<=d||a+d<=b||b+d<=a){out.textContent='These three lengths cannot make a triangle. Each pair must add to more than the third side.';return;}
+    perimeter=a+b+d;work='Perimeter = a + b + c = '+a+' + '+b+' + '+d;break;
+   case 'equilateral':perimeter=3*a;work='Perimeter = 3 × side = 3 × '+a;break;
+   case 'circle':perimeter=2*pi*a;work='Circumference = 2 × π × radius = 2 × π × '+a;break;
+   case 'semicircle':perimeter=pi*a+2*a;work='Perimeter = π × radius + 2 × radius = π × '+a+' + 2 × '+a;break;
+   case 'parallelogram':perimeter=2*(a+b);work='Perimeter = 2 × (base side + slanted side) = 2 × ('+a+' + '+b+')';break;
+   case 'trapezoid':perimeter=a+b+d+e;work='Perimeter = top + bottom + left + right = '+a+' + '+b+' + '+d+' + '+e;break;
+   case 'rhombus':perimeter=4*a;work='Perimeter = 4 × side = 4 × '+a;break;
+   case 'kite':perimeter=2*(a+b);work='Perimeter = 2 × (short side + long side) = 2 × ('+a+' + '+b+')';break;
+   case 'ellipse':
+    if(b>a){out.textContent='For this calculator, semi-major axis a must be at least as large as semi-minor axis b.';return;}
+    perimeter=pi*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b)));work='Approximate ellipse perimeter (Ramanujan) = π × [3(a + b) − √((3a + b)(a + 3b))]';break;
+   case 'sector':
+    if(b>360){out.textContent='The central angle must be 360° or less.';return;}
+    perimeter=(b/360)*2*pi*a+2*a;work='Sector perimeter = arc length + 2r = (angle ÷ 360) × 2πr + 2r';break;
+   case 'ring':if(b>=a){out.textContent='The inner radius must be smaller than the outer radius.';return;}perimeter=2*pi*a+2*pi*b;work='Total boundary length = outer circumference + inner circumference = 2πR + 2πr';break;
+   case 'polygon':
+    if(!Number.isInteger(a)||a<3){out.textContent='A regular polygon must have a whole number of sides (at least 3).';return;}
+    perimeter=a*b;work='Perimeter = number of sides × side length = '+a+' × '+b;break;
+  }
+  out.textContent=work+'\nAnswer: '+Number(perimeter.toPrecision(10))+' units'+(shape.value==='ellipse'?' (approximate)':'')+(shape.value==='ring'?' (both boundaries)':'');
+  return;
+ }
+ const [x,y,z]=vals;let area,work;
  switch(shape.value){
- case 'rectangle':area=a*b;work='Area = length × width = '+a+' × '+b;break;
- case 'square':area=a*a;work='Area = side² = '+a+'²';break;
- case 'triangle':area=a*b/2;work='Area = (base × height) ÷ 2 = ('+a+' × '+b+') ÷ 2';break;
- case 'equilateral':area=Math.sqrt(3)*a*a/4;work='Area = (√3 ÷ 4) × side² = (√3 ÷ 4) × '+a+'²';break;
- case 'circle':area=pi*a*a;work='Area = π × r² = π × '+a+'²';break;
- case 'semicircle':area=pi*a*a/2;work='Area = (π × r²) ÷ 2 = (π × '+a+'²) ÷ 2';break;
- case 'parallelogram':area=a*b;work='Area = base × height = '+a+' × '+b;break;
- case 'trapezoid':area=(a+b)*d/2;work='Area = ((a + b) × height) ÷ 2 = (('+a+' + '+b+') × '+d+') ÷ 2';break;
- case 'rhombus':case 'kite':area=a*b/2;work='Area = (diagonal 1 × diagonal 2) ÷ 2 = ('+a+' × '+b+') ÷ 2';break;
- case 'ellipse':area=pi*a*b;work='Area = π × a × b = π × '+a+' × '+b;break;
- case 'sector':if(b>360){out.textContent='The central angle must be 360° or less.';return;}area=pi*a*a*b/360;work='Area = (angle ÷ 360°) × π × r² = ('+b+' ÷ 360) × π × '+a+'²';break;
- case 'ring':if(b>=a){out.textContent='The inner radius must be smaller than the outer radius.';return;}area=pi*(a*a-b*b);work='Area = π × (outer radius² − inner radius²) = π × ('+a+'² − '+b+'²)';break;
- case 'polygon':area=a*b/2;work='Area = (perimeter × apothem) ÷ 2 = ('+a+' × '+b+') ÷ 2';break;
+ case 'rectangle':area=x*y;work='Area = length × width = '+x+' × '+y;break;
+ case 'square':area=x*x;work='Area = side² = '+x+'²';break;
+ case 'triangle':area=x*y/2;work='Area = (base × height) ÷ 2 = ('+x+' × '+y+') ÷ 2';break;
+ case 'equilateral':area=Math.sqrt(3)*x*x/4;work='Area = (√3 ÷ 4) × side² = (√3 ÷ 4) × '+x+'²';break;
+ case 'circle':area=pi*x*x;work='Area = π × r² = π × '+x+'²';break;
+ case 'semicircle':area=pi*x*x/2;work='Area = (π × r²) ÷ 2 = (π × '+x+'²) ÷ 2';break;
+ case 'parallelogram':area=x*y;work='Area = base × height = '+x+' × '+y;break;
+ case 'trapezoid':area=(x+y)*z/2;work='Area = ((a + b) × height) ÷ 2 = (('+x+' + '+y+') × '+z+') ÷ 2';break;
+ case 'rhombus':case 'kite':area=x*y/2;work='Area = (diagonal 1 × diagonal 2) ÷ 2 = ('+x+' × '+y+') ÷ 2';break;
+ case 'ellipse':area=pi*x*y;work='Area = π × a × b = π × '+x+' × '+y;break;
+ case 'sector':if(y>360){out.textContent='The central angle must be 360° or less.';return;}area=pi*x*x*y/360;work='Area = (angle ÷ 360°) × π × r² = ('+y+' ÷ 360) × π × '+x+'²';break;
+ case 'ring':if(y>=x){out.textContent='The inner radius must be smaller than the outer radius.';return;}area=pi*(x*x-y*y);work='Area = π × (outer radius² − inner radius²) = π × ('+x+'² − '+y+'²)';break;
+ case 'polygon':area=x*y/2;work='Area = (perimeter × apothem) ÷ 2 = ('+x+' × '+y+') ÷ 2';break;
  }
  out.textContent=work+'\nAnswer: '+Number(area.toPrecision(10))+' square units';
 });
