@@ -33,7 +33,7 @@ h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{
 <body>
 <header><h1>🧮 MathMate</h1><p>Your friendly maths helper</p></header>
 <main>
-<nav class="menu" aria-label="MathMate menu"><button type="button" data-show="ask" aria-current="page">🧮<br>Ask</button><button type="button" data-show="formulas">📘<br>Formulas</button><button type="button" data-show="geometry">📐<br>Area</button><button type="button" data-show="angles">📏<br>Angles</button><button type="button" data-show="percent">％<br>Percent</button></nav>
+<nav class="menu" aria-label="MathMate menu"><button type="button" data-show="ask" aria-current="page">🧮<br>Ask</button><button type="button" data-show="formulas">📘<br>Formulas</button><button type="button" data-show="geometry">📐<br>Area</button><button type="button" data-show="angles">📏<br>Angles</button><button type="button" data-show="percent">％<br>Percent</button><button type="button" data-show="coordinates">🧭<br>Coordinates</button></nav>
 <section class="card page active" data-page="ask">
 <h2>Ask a maths question</h2>
 <label for="question">Type a calculation or a linear equation</label>
@@ -86,7 +86,7 @@ h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{
 <div class="actions"><button id="angleSolve">Find angle</button></div>
 <div id="angleAnswer" aria-live="polite"></div>
 </section>
-<section class="card page" data-page="percent">
+<section class="card page" data-page="coordinates">\n<h2>🧭 Coordinate system</h2>\n<p class="hint">Enter the x-coordinate (left/right) and y-coordinate (up/down), then plot your point.</p>\n<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="coordX">X coordinate</label><input id="coordX" type="number" min="-10" max="10" step="1" value="3"></div><div><label for="coordY">Y coordinate</label><input id="coordY" type="number" min="-10" max="10" step="1" value="2"></div></div>\n<div class="actions"><button id="plotPoint">Plot point</button><button class="secondary" id="clearPoint">Clear</button></div>\n<canvas id="coordinateCanvas" width="600" height="600" style="display:block;width:100%;height:auto;max-width:600px;margin:14px auto;border:1px solid #cbd5e1;border-radius:12px;background:white" aria-label="Coordinate grid showing plotted points"></canvas>\n<div id="coordinateAnswer" aria-live="polite" class="hint">Example: (3, 2) means 3 right and 2 up.</div>\n<p class="hint"><b>Remember:</b> Always read coordinates as (x, y): move horizontally first, then vertically. The grid goes from −10 to 10.</p>\n</section>\n<section class="card page" data-page="percent">
 <h2>％ Percentage calculator</h2>
 <label for="percentPart">What percentage is this part of the whole?</label>
 <input id="percentPart" type="number" step="any" placeholder="Part">
@@ -181,6 +181,35 @@ document.querySelector('#angleSolve').addEventListener('click',()=>{
  angleAnswer.textContent=result;
 });
 renderAngleFields();
+
+// Coordinate system plotter
+const coordCanvas=document.querySelector('#coordinateCanvas');
+const coordCtx=coordCanvas.getContext('2d');
+const plottedPoints=[];
+function drawCoordinateGrid(){
+ const ctx=coordCtx,w=coordCanvas.width,h=coordCanvas.height,step=w/20,origin=w/2;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;
+ for(let i=0;i<=20;i++){const p=i*step;ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(w,p);ctx.stroke();}
+ ctx.strokeStyle='#334155';ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(0,origin);ctx.lineTo(w,origin);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(origin,0);ctx.lineTo(origin,h);ctx.stroke();
+ ctx.fillStyle='#475569';ctx.font='16px system-ui';ctx.textAlign='center';ctx.textBaseline='top';
+ for(let n=-10;n<=10;n+=2){if(n!==0)ctx.fillText(String(n),origin+n*step,origin+7);}
+ ctx.textBaseline='middle';ctx.textAlign='right';
+ for(let n=-10;n<=10;n+=2){if(n!==0)ctx.fillText(String(n),origin-8,origin-n*step);}
+ ctx.fillStyle='#172554';ctx.font='bold 18px system-ui';ctx.textAlign='right';ctx.fillText('x',w-10,origin-18);ctx.textAlign='left';ctx.fillText('y',origin+12,12);
+ ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='14px system-ui';ctx.fillText('0',origin+8,origin+18);
+ plottedPoints.forEach(pt=>{const x=origin+pt.x*step,y=origin-pt.y*step;ctx.fillStyle='#2563eb';ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1e3a8a';ctx.font='bold 17px system-ui';ctx.fillText(pt.name+' ('+pt.x+', '+pt.y+')',x+11,y-12);});
+}
+document.querySelector('#plotPoint').addEventListener('click',()=>{
+ const xs=document.querySelector('#coordX').value,ys=document.querySelector('#coordY').value,x=Number(xs),y=Number(ys),out=document.querySelector('#coordinateAnswer');
+ if(xs===''||ys===''||!Number.isInteger(x)||!Number.isInteger(y)||x < -10||x>10||y < -10||y>10){out.textContent='Please enter whole numbers from −10 to 10.';return;}
+ const name=String.fromCharCode(65+plottedPoints.length%26);plottedPoints.push({x,y,name});drawCoordinateGrid();
+ out.textContent='Point '+name+' = ('+x+', '+y+'). Move '+(x<0?Math.abs(x)+' left':x>0?x+' right':'0 horizontally')+', then '+(y<0?Math.abs(y)+' down':y>0?y+' up':'0 vertically')+'.';
+});
+document.querySelector('#clearPoint').addEventListener('click',()=>{plottedPoints.length=0;drawCoordinateGrid();document.querySelector('#coordinateAnswer').textContent='Grid cleared. Enter a point to plot it.';});
+drawCoordinateGrid();
 
 // Geometry calculator
 const shape=document.querySelector('#shape'), fields=document.querySelector('#geometryFields');
