@@ -112,7 +112,49 @@ function solve(){
  }catch(e){output.textContent=e.message||'Something went wrong. Please check your question.'}
 }
 
-// Geometry calculator
+
+// Angle finder
+const angleType=document.querySelector('#angleType'),angleFields=document.querySelector('#angleFields'),angleAnswer=document.querySelector('#angleAnswer');
+function renderAngleFields(){
+ const configs={
+ triangle:['First known angle','Second known angle'],
+ quad:['First known angle','Second known angle','Third known angle'],
+ line:['Known angle'],
+ point:['Known angle'],
+ parallelogram:['One interior angle'],
+ trapezoid:['One bottom base angle'],
+ square:[],rectangle:[],isosceles:['Vertex angle']
+ };
+ angleFields.innerHTML=(configs[angleType.value]||[]).map((label,i)=>'<label for="a'+i+'">'+label+' (°)</label><input id="a'+i+'" type="number" min="0" max="360" step="any" placeholder="Enter angle">').join('');
+}
+angleType.addEventListener('change',()=>{renderAngleFields();angleAnswer.textContent='';});
+document.querySelector('#angleSolve').addEventListener('click',()=>{
+ const type=angleType.value, count=angleFields.querySelectorAll('input');
+ const vals=[...count].map(x=>x.value===''?NaN:Number(x.value));
+ if(vals.some(x=>!Number.isFinite(x)||x<0||x>360)){angleAnswer.textContent='Please enter all angles between 0° and 360°.';return;}
+ let result='';
+ if(type==='triangle'||type==='quad'){
+  const total=type==='triangle'?180:360,missing=total-vals.reduce((a,b)=>a+b,0);
+  if(missing<0){angleAnswer.textContent='Those angles add up to more than '+total+'°.';return;}
+  result='Missing angle = '+total+'° − ('+vals.join('° + ')+'°) = '+missing+'°';
+ }else if(type==='line'||type==='point'){
+  const total=type==='line'?180:360,missing=total-vals[0];
+  if(missing<0){angleAnswer.textContent='The given angle is too large.';return;}
+  result='Missing angle = '+total+'° − '+vals[0]+'° = '+missing+'°';
+ }else if(type==='parallelogram'||type==='trapezoid'){
+  const adjacent=180-vals[0],opposite=vals[0];
+  result=type==='parallelogram'?'Opposite angle = '+vals[0]+'°. Adjacent angles = '+adjacent+'° each. All four: '+[vals[0],adjacent,vals[0],adjacent].join('°, ')+'°.':'Other bottom base angle = '+vals[0]+'°. Each top base angle = '+adjacent+'° (adjacent angles add to 180°).';
+ }else if(type==='square'||type==='rectangle'){
+  result='Every interior angle is 90°. Total = 4 × 90° = 360°.';
+ }else if(type==='isosceles'){
+  const base=(180-vals[0])/2;
+  if(base<0){angleAnswer.textContent='The vertex angle must be between 0° and 180°.';return;}
+  result='Each base angle = (180° − '+vals[0]+'°) ÷ 2 = '+base+'°.';
+ }
+ angleAnswer.textContent=result;
+});
+renderAngleFields();
+\n// Geometry calculator
 const shape=document.querySelector('#shape'), fields=document.querySelector('#geometryFields');
 function renderGeometryFields(){
  if(shape.value==='circle'){fields.innerHTML='<label for="g1">Radius</label><input id="g1" type="number" min="0" step="any" placeholder="Enter radius">';}
