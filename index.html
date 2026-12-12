@@ -60,6 +60,25 @@ h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{
 <p class="hint">Enter measurements in the same unit. The answer will be in square units.</p>
 </section>
 <section class="card">
+<h2>📐 Angle Finder</h2>
+<p>Choose a shape or angle rule, enter the known angle(s), and calculate the missing angle.</p>
+<label for="angleType">Choose a shape or rule</label>
+<select id="angleType">
+<option value="triangle">Triangle – missing third angle</option>
+<option value="quad">Quadrilateral – missing fourth angle</option>
+<option value="line">Straight line – missing angle</option>
+<option value="point">Angles around a point – missing angle</option>
+<option value="parallelogram">Parallelogram – find all angles</option>
+<option value="trapezoid">Isosceles trapezoid – find other angles</option>
+<option value="square">Square – interior angles</option>
+<option value="rectangle">Rectangle – interior angles</option>
+<option value="isosceles">Isosceles triangle – base angles</option>
+</select>
+<div id="angleFields"></div>
+<div class="actions"><button id="angleSolve">Find angle</button></div>
+<div id="angleAnswer" aria-live="polite"></div>
+</section>
+<section class="card">
 <h2>％ Percentage calculator</h2>
 <label for="percentPart">What percentage is this part of the whole?</label>
 <input id="percentPart" type="number" step="any" placeholder="Part">
