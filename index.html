@@ -26,13 +26,13 @@ h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{
 .menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 14px;padding:10px;background:white;border-radius:16px;box-shadow:0 6px 20px #0f172a0d;position:sticky;top:8px;z-index:5}
 .menu button{background:#f1f5f9;color:#334155;padding:10px 5px;font-size:12px;line-height:1.25;border-radius:10px}
 .menu button[aria-current="page"]{background:#2563eb;color:white;box-shadow:0 3px 10px #2563eb33}
-@media(max-width:430px){.menu{gap:5px;padding:7px}.menu button{font-size:11px;padding:9px 2px}}
+@media(max-width:430px){.menu{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px}.menu button{font-size:11px;padding:9px 2px}}\n.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:#eff6ff;border-radius:12px;padding:14px 6px;text-align:center}.stats strong,.stats span{display:block}.stats strong{font-size:25px;color:#1d4ed8}.stats span{font-size:12px;color:#64748b}.quizbox{background:#f8fafc;border-radius:14px;padding:14px}
 </style>
 </head>
 <body>
 <header><h1>🧮 MathMate</h1><p>Your friendly maths helper</p></header>
 <main>
-<nav class="menu" aria-label="MathMate menu"><button type="button" data-show="ask" aria-current="page">🧮<br>Ask</button><button type="button" data-show="formulas">📘<br>Formulas</button><button type="button" data-show="geometry">📐<br>Area</button><button type="button" data-show="angles">📏<br>Angles</button><button type="button" data-show="percent">％<br>Percent</button></nav>
+<nav class="menu" aria-label="MathMate menu"><button type="button" data-show="ask" aria-current="page">🧮<br>Ask</button><button type="button" data-show="formulas">📘<br>Formulas</button><button type="button" data-show="geometry">📐<br>Area</button><button type="button" data-show="angles">📏<br>Angles</button><button type="button" data-show="percent">％<br>Percent</button><button type="button" data-show="challenge">🎮<br>Challenge</button><button type="button" data-show="progress">📊<br>Progress</button><button type="button" data-show="daily">🏆<br>Daily quiz</button></nav>
 <section class="card page active" data-page="ask">
 <h2>Ask a maths question</h2>
 <label for="question">Type a calculation or a linear equation</label>
@@ -93,6 +93,22 @@ h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{
 <input id="percentWhole" type="number" step="any" placeholder="Whole">
 <div class="actions"><button id="percentSolve">Calculate percentage</button></div>
 <div id="percentAnswer" aria-live="polite"></div>
+</section>
+<section class="card page" data-page="challenge">
+<h2>🎮 Math Challenge</h2><p>Answer as many questions as you can. Every correct answer earns 10 points!</p>
+<div class="quizbox"><p id="challengeCount" class="hint">Question 1</p><h2 id="challengeQuestion">Ready?</h2>
+<label for="challengeAnswer">Your answer</label><input id="challengeAnswer" type="number" step="any" placeholder="Type your answer">
+<div class="actions"><button id="challengeCheck">Check answer</button><button class="secondary" id="challengeNext">New question</button></div><p id="challengeFeedback" aria-live="polite"></p></div>
+</section>
+<section class="card page" data-page="progress">
+<h2>📊 Your Progress</h2><p>Keep practising and watch your score grow!</p>
+<div class="stats"><div><strong id="totalPoints">0</strong><span>Total points</span></div><div><strong id="totalCorrect">0</strong><span>Correct answers</span></div><div><strong id="bestStreak">0</strong><span>Best streak</span></div></div>
+<div class="actions"><button class="secondary" id="resetProgress">Reset progress</button></div><p class="hint">Your progress is saved on this device in this browser.</p>
+</section>
+<section class="card page" data-page="daily">
+<h2>🏆 Daily Maths Quiz</h2><p id="dailyDate" class="hint"></p><p>Try today's five-question mini quiz!</p>
+<h2 id="dailyQuestion">Loading today's question…</h2><label for="dailyAnswer">Your answer</label><input id="dailyAnswer" type="number" step="any" placeholder="Type your answer">
+<div class="actions"><button id="dailyCheck">Check answer</button><button class="secondary" id="dailyNext">Next question</button></div><p id="dailyFeedback" aria-live="polite"></p><p id="dailyScore" class="hint"></p>
 </section>
 <p class="footer">MathMate is an early version. It solves supported calculations locally; it is not yet connected to an AI service, so it cannot answer every word problem or read photos.</p>
 </main>
@@ -214,5 +230,30 @@ menuButtons.forEach(button=>button.addEventListener('click',()=>{
  menuButtons.forEach(item=>{if(item===button)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');});
  window.scrollTo({top:0,behavior:'smooth'});
 }));
-</script>
+
+// Challenge, progress tracker, and daily quiz
+const progressKey='mathmate-progress-v1';
+function loadProgress(){try{return JSON.parse(localStorage.getItem(progressKey))||{points:0,correct:0,streak:0,best:0}}catch{return {points:0,correct:0,streak:0,best:0}}}
+let progress=loadProgress();
+function saveProgress(){localStorage.setItem(progressKey,JSON.stringify(progress));renderProgress()}
+function renderProgress(){document.querySelector('#totalPoints').textContent=progress.points;document.querySelector('#totalCorrect').textContent=progress.correct;document.querySelector('#bestStreak').textContent=progress.best}
+function recordCorrect(){progress.points+=10;progress.correct++;progress.streak++;progress.best=Math.max(progress.best,progress.streak);saveProgress()}
+function recordWrong(){progress.streak=0;saveProgress()}
+renderProgress();
+let challenge={a:7,b:8,op:'+',answer:15,number:1,locked:false};
+function makeChallenge(){const ops=['+','−','×'];challenge.a=Math.floor(Math.random()*20)+1;challenge.b=Math.floor(Math.random()*12)+1;challenge.op=ops[Math.floor(Math.random()*ops.length)];challenge.answer=challenge.op==='+'?challenge.a+challenge.b:challenge.op==='−'?challenge.a-challenge.b:challenge.a*challenge.b;challenge.locked=false;document.querySelector('#challengeQuestion').textContent=challenge.a+' '+challenge.op+' '+challenge.b+' = ?';document.querySelector('#challengeCount').textContent='Question '+challenge.number;document.querySelector('#challengeAnswer').value='';document.querySelector('#challengeFeedback').textContent='';}
+document.querySelector('#challengeCheck').addEventListener('click',()=>{if(challenge.locked)return;const v=document.querySelector('#challengeAnswer').value;if(v===''){document.querySelector('#challengeFeedback').textContent='Enter an answer first.';return}challenge.locked=true;if(Math.abs(Number(v)-challenge.answer)<1e-9){recordCorrect();document.querySelector('#challengeFeedback').textContent='🎉 Correct! +10 points.'}else{recordWrong();document.querySelector('#challengeFeedback').textContent='Not quite. The answer is '+challenge.answer+'.'}});
+document.querySelector('#challengeNext').addEventListener('click',()=>{challenge.number++;makeChallenge()});makeChallenge();
+document.querySelector('#resetProgress').addEventListener('click',()=>{if(confirm('Reset all MathMate progress on this device?')){progress={points:0,correct:0,streak:0,best:0};saveProgress()}});
+const dailyBank=[{q:'What is 15 + 27?',a:42},{q:'What is 9 × 8?',a:72},{q:'What is 100 − 36?',a:64},{q:'What is half of 86?',a:43},{q:'A triangle has angles 50° and 60°. What is the third angle?',a:70},{q:'What is 25% of 80?',a:20},{q:'What is 12²?',a:144},{q:'A square has side length 6. What is its area?',a:36},{q:'What is 3/4 of 20?',a:15},{q:'Angles on a straight line add to 180°. One is 125°. What is the other?',a:55}];
+const today=new Date(),dateKey=today.getFullYear()+'-'+(today.getMonth()+1)+'-'+today.getDate();
+document.querySelector('#dailyDate').textContent='Today: '+today.toLocaleDateString();
+let dailyOrder=Array.from({length:dailyBank.length},(_,i)=>i);
+let seed=Number(dateKey.replaceAll('-',''));for(let i=dailyOrder.length-1;i>0;i--){seed=(seed*9301+49297)%233280;const j=Math.floor(seed/233280*(i+1));[dailyOrder[i],dailyOrder[j]]=[dailyOrder[j],dailyOrder[i]]}
+let dailyIndex=0,dailyScore=0,dailyLocked=false;
+function renderDaily(){const item=dailyBank[dailyOrder[dailyIndex]];document.querySelector('#dailyQuestion').textContent='Question '+(dailyIndex+1)+' of 5: '+item.q;document.querySelector('#dailyAnswer').value='';document.querySelector('#dailyFeedback').textContent='';document.querySelector('#dailyScore').textContent='Today's score: '+dailyScore+'/5';dailyLocked=false}
+document.querySelector('#dailyCheck').addEventListener('click',()=>{if(dailyLocked)return;const value=document.querySelector('#dailyAnswer').value;if(value===''){document.querySelector('#dailyFeedback').textContent='Enter an answer first.';return}dailyLocked=true;const item=dailyBank[dailyOrder[dailyIndex]];if(Math.abs(Number(value)-item.a)<1e-9){dailyScore++;recordCorrect();document.querySelector('#dailyFeedback').textContent='✅ Correct!'}else{recordWrong();document.querySelector('#dailyFeedback').textContent='The correct answer is '+item.a+'.'}document.querySelector('#dailyScore').textContent='Today's score: '+dailyScore+'/5'});
+document.querySelector('#dailyNext').addEventListener('click',()=>{if(dailyIndex<4){dailyIndex++;renderDaily()}else{document.querySelector('#dailyQuestion').textContent='Quiz complete! 🎉';document.querySelector('#dailyAnswer').disabled=true;document.querySelector('#dailyFeedback').textContent='You scored '+dailyScore+' out of 5. Come back tomorrow for a fresh quiz!';document.querySelector('#dailyScore').textContent='Final score: '+dailyScore+'/5'}});
+renderDaily();
+\n</script>
 </body></html>
