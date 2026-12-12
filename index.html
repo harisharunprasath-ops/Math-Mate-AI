@@ -27,7 +27,7 @@ h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{
 .menu button{background:#f1f5f9;color:#334155;padding:10px 5px;font-size:12px;line-height:1.25;border-radius:10px}
 .menu button[aria-current="page"]{background:#2563eb;color:white;box-shadow:0 3px 10px #2563eb33}
 @media(max-width:430px){.menu{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px}.menu button{font-size:11px;padding:9px 2px}}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:#eff6ff;border-radius:12px;padding:14px 6px;text-align:center}.stats strong,.stats span{display:block}.stats strong{font-size:25px;color:#1d4ed8}.stats span{font-size:12px;color:#64748b}.quizbox{background:#f8fafc;border-radius:14px;padding:14px}
+.shape-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 16px}.shape-picker button{background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;text-align:left;padding:12px 10px;font-size:14px;min-height:48px}.shape-picker button[aria-pressed="true"]{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:0 3px 10px #2563eb33}@media(min-width:560px){.shape-picker{grid-template-columns:repeat(3,minmax(0,1fr))}}\n.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:#eff6ff;border-radius:12px;padding:14px 6px;text-align:center}.stats strong,.stats span{display:block}.stats strong{font-size:25px;color:#1d4ed8}.stats span{font-size:12px;color:#64748b}.quizbox{background:#f8fafc;border-radius:14px;padding:14px}
 </style>
 </head>
 <body>
@@ -78,9 +78,10 @@ h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{
 <section class="card page" data-page="geometry">
 <h2>📐 Geometry calculator</h2>
 <label for="shape">Choose a shape</label>
-<select id="shape">
+<select id="shape" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 <option value="rectangle">Rectangle</option><option value="square">Square</option><option value="triangle">Triangle</option><option value="equilateral">Equilateral triangle</option><option value="circle">Circle</option><option value="semicircle">Semicircle</option><option value="parallelogram">Parallelogram</option><option value="trapezoid">Trapezoid</option><option value="rhombus">Rhombus</option><option value="kite">Kite</option><option value="ellipse">Ellipse / oval</option><option value="sector">Circle sector</option><option value="ring">Ring / annulus</option><option value="polygon">Regular polygon</option>
 </select>
+<div id="shapePicker" class="shape-picker" aria-label="Choose a shape"></div>
 <div id="geometryFields">
 <label for="g1">Length</label><input id="g1" type="number" min="0" step="any" placeholder="Enter length">
 <label for="g2">Width</label><input id="g2" type="number" min="0" step="any" placeholder="Enter width">
@@ -272,6 +273,18 @@ drawCoordinateGrid();updateShapeLabel();
 
 // Geometry calculator
 const shape=document.querySelector('#shape'), fields=document.querySelector('#geometryFields');
+const shapePicker=document.querySelector('#shapePicker');
+[...shape.options].forEach(option=>{
+ const button=document.createElement('button');
+ button.type='button';button.textContent=option.textContent;button.dataset.shape=option.value;
+ button.setAttribute('aria-pressed',String(option.value===shape.value));
+ button.addEventListener('click',()=>{
+  shape.value=option.value;
+  shapePicker.querySelectorAll('button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  shape.dispatchEvent(new Event('change'));
+ });
+ shapePicker.appendChild(button);
+});
 function renderGeometryFields(){
  const configs={
  rectangle:[['Length','length'],['Width','width']],
