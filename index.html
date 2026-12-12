@@ -78,7 +78,9 @@ h2{font-size:19px;margin:0 0 12px}.steps{padding-left:22px;margin:8px 0}.footer{
 <section class="card page" data-page="geometry">
 <h2>📐 Geometry calculator</h2>
 <label for="shape">Choose a shape</label>
-<select id="shape"><option value="rectangle">Rectangle area</option><option value="triangle">Triangle area</option><option value="circle">Circle area</option></select>
+<select id="shape">
+<option value="rectangle">Rectangle</option><option value="square">Square</option><option value="triangle">Triangle</option><option value="equilateral">Equilateral triangle</option><option value="circle">Circle</option><option value="semicircle">Semicircle</option><option value="parallelogram">Parallelogram</option><option value="trapezoid">Trapezoid</option><option value="rhombus">Rhombus</option><option value="kite">Kite</option><option value="ellipse">Ellipse / oval</option><option value="sector">Circle sector</option><option value="ring">Ring / annulus</option><option value="polygon">Regular polygon</option>
+</select>
 <div id="geometryFields">
 <label for="g1">Length</label><input id="g1" type="number" min="0" step="any" placeholder="Enter length">
 <label for="g2">Width</label><input id="g2" type="number" min="0" step="any" placeholder="Enter width">
@@ -271,22 +273,48 @@ drawCoordinateGrid();updateShapeLabel();
 // Geometry calculator
 const shape=document.querySelector('#shape'), fields=document.querySelector('#geometryFields');
 function renderGeometryFields(){
- if(shape.value==='circle'){fields.innerHTML='<label for="g1">Radius</label><input id="g1" type="number" min="0" step="any" placeholder="Enter radius">';}
- else if(shape.value==='triangle'){fields.innerHTML='<label for="g1">Base</label><input id="g1" type="number" min="0" step="any" placeholder="Enter base"><label for="g2">Height</label><input id="g2" type="number" min="0" step="any" placeholder="Enter height">';}
- else{fields.innerHTML='<label for="g1">Length</label><input id="g1" type="number" min="0" step="any" placeholder="Enter length"><label for="g2">Width</label><input id="g2" type="number" min="0" step="any" placeholder="Enter width">';}
+ const configs={
+ rectangle:[['Length','length'],['Width','width']],
+ square:[['Side length','side']],
+ triangle:[['Base','base'],['Height','perpendicular height']],
+ equilateral:[['Side length','side']],
+ circle:[['Radius','radius']],
+ semicircle:[['Radius','radius']],
+ parallelogram:[['Base','base'],['Perpendicular height','height']],
+ trapezoid:[['First parallel side','a'],['Second parallel side','b'],['Perpendicular height','height']],
+ rhombus:[['Diagonal 1','diagonal 1'],['Diagonal 2','diagonal 2']],
+ kite:[['Diagonal 1','diagonal 1'],['Diagonal 2','diagonal 2']],
+ ellipse:[['Semi-major axis a','a'],['Semi-minor axis b','b']],
+ sector:[['Radius','radius'],['Central angle (degrees)','angle']],
+ ring:[['Outer radius','outer radius'],['Inner radius','inner radius']],
+ polygon:[['Perimeter','perimeter'],['Apothem','apothem']]
+ };
+ fields.innerHTML=(configs[shape.value]||[]).map((item,i)=>'<label for="g'+(i+1)+'">'+item[0]+'</label><input id="g'+(i+1)+'" type="number" min="0" step="any" placeholder="Enter '+item[1]+'">').join('');
 }
-shape.addEventListener('change',renderGeometryFields);
+shape.addEventListener('change',()=>{renderGeometryFields();document.querySelector('#geometryAnswer').textContent='';});
 document.querySelector('#geometrySolve').addEventListener('click',()=>{
- const a=Number(document.querySelector('#g1').value),b=Number(document.querySelector('#g2')?.value);
- const out=document.querySelector('#geometryAnswer');
- if(document.querySelector('#g1').value===''||a<0||!Number.isFinite(a)){out.textContent='Please enter a valid measurement.';return}
- if(shape.value!=='circle'&&(document.querySelector('#g2').value===''||b<0||!Number.isFinite(b))){out.textContent='Please enter both measurements.';return}
- let area,work;
- if(shape.value==='circle'){area=Math.PI*a*a;work='Area = π × radius² = π × '+a+'²';}
- else if(shape.value==='triangle'){area=a*b/2;work='Area = (base × height) ÷ 2 = ('+a+' × '+b+') ÷ 2';}
- else{area=a*b;work='Area = length × width = '+a+' × '+b;}
+ const out=document.querySelector('#geometryAnswer'),vals=[...fields.querySelectorAll('input')].map(el=>el.value===''?NaN:Number(el.value));
+ if(vals.some(v=>!Number.isFinite(v)||v<0)){out.textContent='Please enter all measurements using positive numbers.';return;}
+ const [a,b,d]=vals,pi=Math.PI;let area,work;
+ switch(shape.value){
+ case 'rectangle':area=a*b;work='Area = length × width = '+a+' × '+b;break;
+ case 'square':area=a*a;work='Area = side² = '+a+'²';break;
+ case 'triangle':area=a*b/2;work='Area = (base × height) ÷ 2 = ('+a+' × '+b+') ÷ 2';break;
+ case 'equilateral':area=Math.sqrt(3)*a*a/4;work='Area = (√3 ÷ 4) × side² = (√3 ÷ 4) × '+a+'²';break;
+ case 'circle':area=pi*a*a;work='Area = π × r² = π × '+a+'²';break;
+ case 'semicircle':area=pi*a*a/2;work='Area = (π × r²) ÷ 2 = (π × '+a+'²) ÷ 2';break;
+ case 'parallelogram':area=a*b;work='Area = base × height = '+a+' × '+b;break;
+ case 'trapezoid':area=(a+b)*d/2;work='Area = ((a + b) × height) ÷ 2 = (('+a+' + '+b+') × '+d+') ÷ 2';break;
+ case 'rhombus':case 'kite':area=a*b/2;work='Area = (diagonal 1 × diagonal 2) ÷ 2 = ('+a+' × '+b+') ÷ 2';break;
+ case 'ellipse':area=pi*a*b;work='Area = π × a × b = π × '+a+' × '+b;break;
+ case 'sector':if(b>360){out.textContent='The central angle must be 360° or less.';return;}area=pi*a*a*b/360;work='Area = (angle ÷ 360°) × π × r² = ('+b+' ÷ 360) × π × '+a+'²';break;
+ case 'ring':if(b>=a){out.textContent='The inner radius must be smaller than the outer radius.';return;}area=pi*(a*a-b*b);work='Area = π × (outer radius² − inner radius²) = π × ('+a+'² − '+b+'²)';break;
+ case 'polygon':area=a*b/2;work='Area = (perimeter × apothem) ÷ 2 = ('+a+' × '+b+') ÷ 2';break;
+ }
  out.textContent=work+'\nAnswer: '+Number(area.toPrecision(10))+' square units';
 });
+renderGeometryFields();
+
 document.querySelector('#percentSolve').addEventListener('click',()=>{
  const p=document.querySelector('#percentPart').value,w=document.querySelector('#percentWhole').value,out=document.querySelector('#percentAnswer');
  if(p===''||w===''||!Number.isFinite(Number(p))||!Number.isFinite(Number(w))||Number(w)===0){out.textContent='Enter a valid part and a non-zero whole.';return}
