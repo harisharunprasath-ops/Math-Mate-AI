@@ -173,7 +173,8 @@ document.querySelector('#angleSolve').addEventListener('click',()=>{
  angleAnswer.textContent=result;
 });
 renderAngleFields();
-\n// Geometry calculator
+
+// Geometry calculator
 const shape=document.querySelector('#shape'), fields=document.querySelector('#geometryFields');
 function renderGeometryFields(){
  if(shape.value==='circle'){fields.innerHTML='<label for="g1">Radius</label><input id="g1" type="number" min="0" step="any" placeholder="Enter radius">';}
